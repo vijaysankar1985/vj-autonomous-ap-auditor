@@ -1,0 +1,7 @@
+invoice_id,vendor_name,amount,invoice_date,status,vendor_avg,deviation,deviation_pct,vendor_invoice_count
+INV-005,Infosys Ltd,28000.0,2026-03-15,pending,13020.0,14980.0,115.1,5
+INV-011,Wipro Technologies,12000.0,2026-03-20,pending,6233.33,5766.67,92.5,6
+INV-021,Office Depot,850.0,2026-03-10,pending,447.5,402.5,89.9,4
+INV-026,DHL Logistics,4500.0,2026-03-22,pending,2370.0,2130.0,89.9,5
+INV-016,Tata Consultancy,18500.0,2026-03-05,pending,10350.0,8150.0,78.7,6
+INV-017,Tata Consultancy,15000.0,2026-03-18,pending,10350.0,4650.0,44.9,6

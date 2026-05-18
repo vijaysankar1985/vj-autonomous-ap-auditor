@@ -216,4 +216,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
-.aiarchitect
+.obsidian/
+venv/
+__pycache__/
+*.pyc
+.env.aiarchitect

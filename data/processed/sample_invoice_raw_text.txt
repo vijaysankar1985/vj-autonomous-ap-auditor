@@ -1,0 +1,139 @@
+--- Page 1 ---
+  
+ 
+INVOICE 
+INVOICE # 166043 
+ACCOUNT # MJ1186 
+DATE: 1/30/2020  
+SOLD TO: 
+ABC Computer Systems Inc. 
+ 
+ 
+ 
+Park 80 West 
+ 
+ 
+ 
+Plaza II, Suite 200 
+ 
+ 
+ 
+Saddle Brook, NJ 07663 
+SHIP TO: 
+ABC Computer Systems Inc. 
+ 
+ 
+ 
+Park 80 West 
+ 
+ 
+ 
+Plaza II, Suite 200 
+ 
+ 
+ 
+Saddle Brook, NJ 07663 
+333 East 9th St • New York, NY 10013 • (212) 764-2465 • FAX (212) 764-2466 
+Page 1/1 
+TERMS  
+ 
+ 
+ 
+ 
+P.O. NUMBER  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+DUE DATE 
+ 
+SALES REP 
+***********************************************************************************************
+NET 30 DAYS  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+2/29/2020  
+CHUCK SCHWARTING 
+SHIP VIA 
+ 
+ 
+ 
+SOURCE  
+ 
+ 
+ 
+ 
+ 
+ROUTE 
+MAD  
+ 
+ 
+ 
+ 
+PHONE-IN 
+ 
+ 
+ 
+ 
+ 
+MAD 
+QTY 
+ORD 
+QTY 
+SHIP 
+QTY 
+BO 
+ITEM NUMBER / 
+DESCRIPTION 
+TAX 
+P 
+M 
+UNIT 
+PRICE 
+EXTENDED  
+PRICE 
+2
+2
+0
+Y 
+ 
+NET
+160.00
+320.00 
+ 
+(EA) QRT7922-SPEC-HERE 
+BOARD, SIGN, STAND, SLVR 
+DIRECT 
+NON-RETURNABLE 
+*** THANK YOU FOR YOUR ORDER. WE APPRECIATE IT! *** 
+THIS TRANSACTION MAY BE SUBJECT TO YOUR STATES USE TAX 
+Signature:____________________ 
+Print Name:___________________ 
+Delivered:_______Packages 
+Sub Total  
+ 320.00
+Sales Tax  
+ 
+17.60
+*** TOTAL ( USD ) *** 
+ 
+337.60

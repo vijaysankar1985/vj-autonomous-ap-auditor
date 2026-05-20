@@ -21,10 +21,12 @@ flagging — reducing manual review load by an estimated 60–70%.
 ---
 
 ## Architecture (evolving)
+
 Month 1: PDF → PyMuPDF → Chunks → ChromaDB → RAG Query → JSON Output
 Month 2: + LangGraph Agent → Tool Calling → RAGAS Evaluation → FastAPI
 Month 3: + S3 → Lambda → Textract → Bedrock → DynamoDB → SNS
 Month 4: + AWS ML Cert · Portfolio Polish · Market Entry
+
 ---
 
 ## Build Log
@@ -74,6 +76,14 @@ vj-autonomous-ap-auditor/
 ├── evaluations/                 # RAGAS results, golden datasets
 ├── prompts/                     # Testing prompts
 └── README.md
+
+---
+
+## Architecture Decision Records
+
+| ADR | Decision | Date |
+|---|---|---|
+| [ADR-001](docs/adr/ADR-001-pdf-parser-selection.md) | PDF Parser: PyMuPDF over Unstructured.io | 2026-05-22 |
 
 ---
 

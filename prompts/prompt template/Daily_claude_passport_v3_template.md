@@ -151,6 +151,8 @@ Time spent (approximate): [total hours this week]
 > **Guardrail**: Never close this file without completing the End-of-Session Checklist.
 > **Guardrail**: If skip counter hits 3 on any week, do not move forward. Reset that week.
 > **Guardrail**: Sunday recap is not optional — it is the only mechanism that prevents concept rot.
+> **Guardrail**: If machine = Work laptop, Claude will generate the full 
+> Obsidian daily log at session end without being asked.
 
 == END CONTEXT ==
 > "Pick up from here. Here is my session type and available time. Give me the right-sized task."

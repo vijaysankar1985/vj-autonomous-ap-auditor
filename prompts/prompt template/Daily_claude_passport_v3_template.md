@@ -136,6 +136,7 @@ Time spent (approximate): [total hours this week]
 ## End-of-Session Checklist (fill BEFORE closing Obsidian)
 
 - [ ] `git pull` done at START of session
+- [ ] `pip freeze > requirements.txt` run if any new package was installed this session
 - [ ] `git push` done at END of session (even if code is broken — broken commits are valid)
 - [ ] Commit message format: `Day [NN] - Session [A/B]: [one line of what was built]`
 - [ ] If doubling up: `Day [NN]+[NN+1] - [what was built across both]`

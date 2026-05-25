@@ -33,9 +33,9 @@ Month 4: + AWS ML Cert · Portfolio Polish · Market Entry
 
 | Month | Week | Status | Milestone |
 |-------|------|--------|-----------|
-| 1 | W1 | 🔄 In Progress | SQL + vectors + Python foundation |
-| 1 | W2 | ⬜ Not started | PDF parsing + ChromaDB embeddings |
-| 1 | W3 | ⬜ Not started | Full RAG pipeline on AP data |
+| 1 | W1 | ✅ Completed | SQL + vectors + Python foundation |
+| 1 | W2 | ✅ Completed | PDF parsing + ChromaDB embeddings |
+| 1 | W3 | 🔄 In Progress | Full RAG pipeline on AP data |
 | 1 | W4 | ⬜ Not started | Metadata filters + CLI tool |
 | 2 | W5 | ⬜ Not started | LangGraph 3-node agent |
 | 2 | W6 | ⬜ Not started | Tool calling + human-in-loop |

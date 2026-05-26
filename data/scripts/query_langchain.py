@@ -166,11 +166,6 @@ test_questions = [
     "What is the payment due date?",
 ]
 
-# for question in test_questions:
-#     print(f"\nQ: {question}")
-#     answer = chain.invoke(question)
-#     print(f"A: {answer}")
-
 
 
 # # 4. Run the same 3 test questions from Day 9

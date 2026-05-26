@@ -34,8 +34,8 @@ embeddings = data["embeddings"]
 assert len(ids) == len(texts) == len(embeddings), "Array length mismatch!"
 print(f"Loaded {len(ids)} chunks. First text preview: {texts[0][:80]}")
 
-
-collection.add(ids=ids, embeddings= embeddings, documents=texts)
+metadatas = data["chunk_metadatas"]   # ← pull from JSON
+collection.add(ids=ids, embeddings= embeddings, documents=texts, metadatas=metadatas)
 
 print(f"✅ Ingested {len(ids)} chunks into 'invoice_chunks' collection.")
 print(f"   Collection count: {collection.count()}")

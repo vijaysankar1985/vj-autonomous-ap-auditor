@@ -8,21 +8,39 @@ Output: 3 embedding vectors, cosine similarity matrix, top retrieval result
 from sentence_transformers import SentenceTransformer
 import numpy as np
 import json
+import os
 
 #------- Reproducing the chunks-----------------------------------------------------------------------------------------
 with open("vj-autonomous-ap-auditor/data/raw/sample_invoice_raw_text.txt", "r", encoding="utf-8") as f:
     raw_text = f.read()
 
+source_file = os.path.basename("vj-autonomous-ap-auditor/data/raw/sample_invoice_raw_text.txt")
+
 # Replicating the chunking logic
 chunk_size = 1000
 overlap = 100
 chunks = []
+chunk_metadatas = []   # ← NEW: parallel list, one dict per chunk
 start = 0
+chunk_index = 0
 
 while start < len(raw_text):
     end = start +chunk_size
-    chunks.append(raw_text[start:end])
+    chunk_text = raw_text[start:end]
+    chunks.append(chunk_text)
+
+    # Metadata for this chunk — injected at creation time
+    chunk_metadatas.append({
+        "source": source_file,
+        "chunk_index": chunk_index,
+        "page_proxy": chunk_index + 1,   # txt has no real pages; index+1 is honest
+        "char_start": start,
+        "char_end": end,
+        "vendor": "UNKNOWN"              # invoice-specific field — placeholder for now
+    })
+
     start += chunk_size - overlap
+    chunk_index += 1
 
 print(f"[+] Loaded {len(raw_text)} chars, produced {len(chunks)} chunks")
 
@@ -64,12 +82,21 @@ print(f"\n--- RETRIEVED CHUNK [{best_chunk_idx}] ---")
 print(chunks[best_chunk_idx][:400])  # first 400 chars
 
 #--- 6. Save the Embeddings --------------------------------------------------------------------------------------
+# output = {
+#     "model":"all-MiniLM-L6-v2",
+#     "dimensions":384,
+#     "chunk_count":len(chunks),
+#     "embeddings": [emb.tolist() for emb in embeddings],
+#     "chunk_texts":chunks
+# }
+
 output = {
-    "model":"all-MiniLM-L6-v2",
-    "dimensions":384,
-    "chunk_count":len(chunks),
+    "model": "all-MiniLM-L6-v2",
+    "dimensions": 384,
+    "chunk_count": len(chunks),
     "embeddings": [emb.tolist() for emb in embeddings],
-    "chunk_texts":chunks
+    "chunk_texts": chunks,
+    "chunk_metadatas": chunk_metadatas    # ← NEW
 }
 
 with open ("vj-autonomous-ap-auditor/data/embeddings.json", "w") as f:

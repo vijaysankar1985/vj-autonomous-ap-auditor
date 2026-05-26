@@ -7,7 +7,7 @@ Week 2 Day 1 — first step of the unstructured → structured pipeline.
 import fitz #PyMuPDF
 import os
 
-PDF_PATH ="vj-autonomous-ap-auditor/data/sample_invoices/Sample_Invoice_for_Testing.pdf"
+PDF_PATH ="vj-autonomous-ap-auditor\data\sample_invoices\BATCH_OF_MIXED_INVOICES.pdf"
 
 def extract_text_from_pdf(pdf_path:str)-> str:
     '''This function extracts all texts from all the pages of PDF document. '''

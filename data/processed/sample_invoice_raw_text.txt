@@ -1,7 +1,0 @@
---- Page 1 ---
- --- Page 1 ---
- INVOICE
-Vendor: Infosys Ltd
-Invoice No: INV-2026-001
-Amount Due: USD 28,000.00
-Due Date: 2026-04-15

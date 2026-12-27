@@ -220,4 +220,8 @@ __marimo__/
 venv/
 __pycache__/
 *.pyc
-.env.aiarchitect
+.env.aiarchitect# Project generated / rebuildable artifacts
+chroma_store/
+data/chromadb/
+data/embeddings.json
+data/processed/

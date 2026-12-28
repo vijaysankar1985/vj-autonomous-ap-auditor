@@ -225,3 +225,5 @@ chroma_store/
 data/chromadb/
 data/embeddings.json
 data/processed/
+*.bak
+data/raw/extracted_invoices.db

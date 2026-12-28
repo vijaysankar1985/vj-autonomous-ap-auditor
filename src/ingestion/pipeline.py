@@ -1,9 +1,11 @@
 """
 End-to-end Track B -> Track A ingestion pipeline with checkpoint caching.
-Extracts structured invoices from a PDF batch, runs deterministic math checks,
-stores structured rows in SQLite, and indexes enriched documents in ChromaDB.
+Extracts structured invoices from a PDF batch, merges implicit multi-page
+continuations, runs deterministic math checks, stores structured rows in
+SQLite, and indexes enriched documents in ChromaDB.
 """
 
+import dataclasses
 import json
 import sqlite3
 import time
@@ -45,6 +47,34 @@ def check_arithmetic(doc: ExtractedDocument) -> list[str]:
     return flags
 
 
+def is_implicit_continuation(prev: ExtractedDocument, curr: ExtractedDocument) -> bool:
+    """
+    True when curr continues prev without an explicit 'Page k/N' marker.
+    Guardrail: requires prev.total_amount is None so two complete duplicate
+    invoices sharing an invoice_id are NEVER silently merged.
+    """
+    return (
+        bool(prev.invoice_id)
+        and prev.invoice_id == curr.invoice_id
+        and prev.doc_type == curr.doc_type
+        and prev.total_amount is None
+    )
+
+
+def _combine_logical_docs(prev_ldoc, curr_ldoc):
+    merged_pages = [*prev_ldoc.pages, *curr_ldoc.pages]
+    merged_text = f"{prev_ldoc.raw_text}\n\n{curr_ldoc.raw_text}"
+    if dataclasses.is_dataclass(prev_ldoc):
+        return dataclasses.replace(prev_ldoc, pages=merged_pages, raw_text=merged_text)
+    if hasattr(prev_ldoc, "model_copy"):
+        return prev_ldoc.model_copy(update={"pages": merged_pages, "raw_text": merged_text})
+    return type(prev_ldoc)(
+        source_file=prev_ldoc.source_file,
+        pages=merged_pages,
+        raw_text=merged_text,
+    )
+
+
 def load_cache() -> dict[str, dict]:
     if CACHE_PATH.exists():
         return json.loads(CACHE_PATH.read_text(encoding="utf-8"))
@@ -54,6 +84,22 @@ def load_cache() -> dict[str, dict]:
 def save_cache(cache: dict[str, dict]) -> None:
     CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
     CACHE_PATH.write_text(json.dumps(cache, indent=2), encoding="utf-8")
+
+
+def _extract_or_load(ldoc, cache: dict[str, dict], label: str, sleep_after: float = 0.0) -> ExtractedDocument:
+    pages_str = ",".join(map(str, ldoc.pages))
+    cache_key = f"{ldoc.source_file}:pages={pages_str}"
+    if cache_key in cache:
+        print(f"[2/4] Loaded cached {label} (pages {ldoc.pages})")
+        return ExtractedDocument.model_validate(cache[cache_key])
+
+    print(f"[2/4] Extracting {label} (pages {ldoc.pages})...")
+    extracted = extract_document(ldoc.raw_text)
+    cache[cache_key] = extracted.model_dump()
+    save_cache(cache)
+    if sleep_after > 0:
+        time.sleep(sleep_after)
+    return extracted
 
 
 def init_sqlite(db_path: Path) -> sqlite3.Connection:
@@ -91,6 +137,30 @@ def run_batch(pdf_path: Path, pace_seconds: float = 4.5) -> None:
     print(f"[1/4] Split {pdf_path.name} into {len(logical_docs)} logical document(s).")
 
     cache = load_cache()
+
+    # Pass 1: Extract each split document (cache-backed)
+    pass1_pairs = []
+    for i, ldoc in enumerate(logical_docs, start=1):
+        sleep = pace_seconds if i < len(logical_docs) else 0.0
+        extracted = _extract_or_load(ldoc, cache, f"doc {i}/{len(logical_docs)}", sleep_after=sleep)
+        pass1_pairs.append((ldoc, extracted))
+
+    # Pass 2: Merge implicit multi-page continuations (e.g. missing 'Page 2/2')
+    final_pairs = []
+    for ldoc, extracted in pass1_pairs:
+        if final_pairs and is_implicit_continuation(final_pairs[-1][1], extracted):
+            prev_ldoc, _ = final_pairs[-1]
+            merged_ldoc = _combine_logical_docs(prev_ldoc, ldoc)
+            merged_extracted = _extract_or_load(
+                merged_ldoc,
+                cache,
+                f"merged continuation #{extracted.invoice_id}",
+            )
+            final_pairs[-1] = (merged_ldoc, merged_extracted)
+        else:
+            final_pairs.append((ldoc, extracted))
+
+    # Pass 3: Deterministic audit + persist to SQLite & ChromaDB
     conn = init_sqlite(EXTRACTED_DB)
     embedder = SentenceTransformer("all-MiniLM-L6-v2")
     client = chromadb.PersistentClient(
@@ -105,21 +175,8 @@ def run_batch(pdf_path: Path, pace_seconds: float = 4.5) -> None:
 
     ids, docs_text, embeddings, metadatas = [], [], [], []
 
-    for i, ldoc in enumerate(logical_docs, start=1):
+    for i, (ldoc, extracted) in enumerate(final_pairs, start=1):
         pages_str = ",".join(map(str, ldoc.pages))
-        cache_key = f"{ldoc.source_file}:pages={pages_str}"
-
-        if cache_key in cache:
-            extracted = ExtractedDocument.model_validate(cache[cache_key])
-            print(f"[2/4] Loaded cached doc {i}/{len(logical_docs)} (pages {ldoc.pages})")
-        else:
-            print(f"[2/4] Extracting doc {i}/{len(logical_docs)} (pages {ldoc.pages})...")
-            extracted = extract_document(ldoc.raw_text)
-            cache[cache_key] = extracted.model_dump()
-            save_cache(cache)
-            if i < len(logical_docs):
-                time.sleep(pace_seconds)
-
         flags = check_arithmetic(extracted)
 
         conn.execute(
@@ -154,7 +211,10 @@ def run_batch(pdf_path: Path, pace_seconds: float = 4.5) -> None:
             "invoice_date": extracted.invoice_date or "UNKNOWN",
             "language": extracted.language,
         })
-        print(f"      -> {extracted.doc_type} #{extracted.invoice_id} | {extracted.vendor_name} | {extracted.currency} {extracted.total_amount} | flags={flags}")
+        print(
+            f"      -> {extracted.doc_type} #{extracted.invoice_id} | {extracted.vendor_name} "
+            f"| pages {ldoc.pages} | {extracted.currency} {extracted.total_amount} | flags={flags}"
+        )
 
     conn.commit()
     conn.close()

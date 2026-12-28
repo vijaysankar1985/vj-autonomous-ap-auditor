@@ -48,17 +48,24 @@ def test_sqlite_and_chromadb_native_where_filtering():
     credit_memos = conn.execute(
         "SELECT COUNT(*) FROM extracted_invoices WHERE doc_type = 'CREDIT_MEMO'"
     ).fetchone()[0]
-    conn.close()
+    
 
-    assert total_rows == 12
+    # assert total_rows == 12
+    assert total_rows == 11
+    merged_row = conn.execute(
+        "SELECT pages, total_amount, audit_flags FROM extracted_invoices WHERE invoice_id = '772966'"
+    ).fetchone()
+    assert merged_row == ("6,7", 428.53, "[]")
     assert credit_memos == 2
+    conn.close()
 
     client = chromadb.PersistentClient(
         path=str(CHROMA_DIR),
         settings=Settings(anonymized_telemetry=False),
     )
     col = client.get_collection(COLLECTION_NAME)
-    assert col.count() == 12
+    # assert col.count() == 12
+    assert col.count() == 11
 
     # Native `where` filter on real metadata (zero Python-side workaround)
     credits = col.get(where={"doc_type": "CREDIT_MEMO"})
@@ -66,3 +73,24 @@ def test_sqlite_and_chromadb_native_where_filtering():
 
     eur_docs = col.get(where={"currency": "EUR"})
     assert len(eur_docs["ids"]) >= 4
+
+def test_is_implicit_continuation_preserves_complete_duplicates():
+    from src.ingestion.pipeline import is_implicit_continuation
+    from src.ingestion.schemas import ExtractedDocument
+
+    p6_incomplete = ExtractedDocument(
+        doc_type="INVOICE", invoice_id="772966", vendor_name="Durial Bureautique",
+        currency="EUR", total_amount=None, language="fr", confidence=0.95,
+    )
+    p7_complete = ExtractedDocument(
+        doc_type="INVOICE", invoice_id="772966", vendor_name="Durial Bureautique",
+        currency="EUR", total_amount=428.53, language="fr", confidence=0.95,
+    )
+    dup_complete = ExtractedDocument(
+        doc_type="INVOICE", invoice_id="772966", vendor_name="Durial Bureautique",
+        currency="EUR", total_amount=428.53, language="fr", confidence=0.95,
+    )
+
+    assert is_implicit_continuation(p6_incomplete, p7_complete) is True
+    assert is_implicit_continuation(p7_complete, dup_complete) is False
+    

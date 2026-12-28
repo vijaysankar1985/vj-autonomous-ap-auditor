@@ -1,15 +1,22 @@
-﻿fastapi==0.136.1
-uvicorn==0.47.0
+# Direct runtime & test dependencies for Autonomous AP Invoice Auditor
+# Clean replacement for legacy 122-line pip freeze dump (eliminates unused
+# ollama/openai/kubernetes and conflicting langchain-chroma packages).
+
+# LLM & Agent Orchestration
+google-genai
+langgraph==1.3.6
 pydantic==2.13.4
 python-dotenv==1.2.2
+
+# Document Ingestion & Vector Retrieval
 PyMuPDF==1.27.2.3
-reportlab==4.5.1
-Faker
-chromadb==0.5.3
 sentence-transformers==5.5.1
-numpy==1.26.4
-langchain-core==1.4.0
-langchain-chroma==1.1.0
-langchain-huggingface==1.2.2
-google-genai
-pytest
+chromadb==0.5.3
+
+# API Service
+fastapi==0.136.1
+uvicorn==0.47.0
+httpx==0.28.1
+
+# Testing
+pytest==9.2.0
